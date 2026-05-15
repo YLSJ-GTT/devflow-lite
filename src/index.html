@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevFlow Lite</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Title Bar -->
+    <header id="titlebar" data-tauri-drag-region>
+      <div class="window-controls">
+        <button class="control dot-close" data-action="close" title="隐藏到托盘"></button>
+        <button class="control dot-minimize" data-action="minimize" title="最小化"></button>
+        <button class="control dot-pin" data-action="pin" title="窗口置顶"></button>
+      </div>
+      <div class="title-center" data-tauri-drag-region>
+        <img class="app-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAADKklEQVR4nOWUz2tcVRTHP+fcd9+8N5kk005bjKkRtBYbCf7oQnGThUIRLbiZv0QQXLosbgT3ilvHXTYihRAs9QdkUaJQQ2qVVivR5odJJpl5993jImVC8ia0C12IBx7v3e/jfL/fe885F/7rIcfgCu2Df22GfR6KTmfa4P34SKLHqT5K7sMAAYyZmaf4vTXButhUtiv5OW/qXOnxkID3HhEceHwCLqtJf3v3t+++mrs94KgKtB10yvELL772en90rnX+r3ytBcthnHDT4UfqOHU4t//EMiDC/jpJUNFuUYa3rn/52Xy73XadTqcESAb8s6vCAqRR3jSRvCxDP5S4GJGw171j3btXFC+KIohp88y7Ph+ZshjNzMq83qiXIVwC5ldXVwfGDwQW9l/l1k7xRbJn8YZqSqJ1uS/l6cmx3rn2Ze+DuJpHGnXLv786nq3fU00zc6JW9PsWyqI4WoPkKBBiKXlQUR+QRMRigbnaiezs9BtkQr1Zo3l6hO7P1wl/9PG+JoZhmMRolSJXBABMICIoioSCeOqClU+8Ep9pFaTNGlsTY+QrF3V7+YagCggiiopWuKoIDBpViezFhKlnX5ZLzXX3+E/X3Kmla+6lzQ03+fyrUiQpEuMgRYewDRUQQESQWFDkj9FonWcirKPdDXR3k5Nba/jWc5Qnz0LRe2Bo+PRUjkgHOzCieLLiPj9+PcefL7zNneVNkG2enmyyvfA5yeY9LMs5aPuq36E1eBCGCKlXeksfs+KnaDTOgAi3lhYZvfoBY41R7Njb5jhJdaYiqKoXs4h4q2c1Rlc+peglBMupf/sRI7UUcylyMLTEWL2Kqjswc2a2i7HqvH9SBHAZWe9Xwt15UCXr/gL5OFi5T2FgZhxSO05ARGqY9Yz4SRnDZUW8SjKtvsbI2jeICJrmxBgQcUQzlBjMTDBLHypg2E1Um2L6nsV4O4pooi4BSFOPqKIiOOdQdThVVF2iqgS4VTFcXV9MTkzuvOPUzYjgRURAd0T3Z0pFEXU4UTRxOFHztVRU9IfMNj5cXFwMUD2qfy2G9ZjArDuEzA5PPgovLCyEf8TV/yv+BvkJJocUuCqVAAAAAElFTkSuQmCC" alt="DevFlow Lite" />
+        <span class="app-name">DevFlow Lite</span>
+      </div>
+      <div class="title-right">
+        <button id="themeBtn" class="icon-btn" title="切换主题">🌙</button>
+        <button id="configBtn" class="icon-btn" title="AI 配置">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+      <!-- Left Panel: System Info -->
+      <aside id="system-panel">
+        <div class="panel-title">系统监控</div>
+
+        <div class="info-card" id="cpu-card">
+          <div class="info-header">
+            <span class="info-icon">⚡</span>
+            <span class="info-label">CPU</span>
+            <span class="info-value" id="cpu-usage">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="cpu-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="info-card" id="mem-card">
+          <div class="info-header">
+            <span class="info-icon">🧠</span>
+            <span class="info-label">内存</span>
+            <span class="info-value" id="mem-usage">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="mem-bar" style="width:0%"></div>
+          </div>
+          <div class="info-sub" id="mem-detail">0 MB / 0 MB</div>
+        </div>
+
+        <div class="info-card" id="disk-card">
+          <div class="info-header">
+            <span class="info-icon">💾</span>
+            <span class="info-label">磁盘</span>
+            <span class="info-value" id="disk-usage">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="disk-bar" style="width:0%"></div>
+          </div>
+          <div class="info-sub" id="disk-detail">可用 0 GB / 共 0 GB</div>
+        </div>
+
+        <div class="info-card info-card-static" id="os-card">
+          <div class="info-header">
+            <span class="info-icon">🐧</span>
+            <span class="info-label">系统</span>
+          </div>
+          <div class="info-static" id="os-name">--</div>
+          <div class="info-sub" id="os-kernel">--</div>
+        </div>
+
+        <div class="info-card info-card-static" id="load-card">
+          <div class="info-header">
+            <span class="info-icon">📊</span>
+            <span class="info-label">负载</span>
+          </div>
+          <div class="load-values">
+            <span class="load-item"><span class="load-num" id="load-1">0.00</span> 1m</span>
+            <span class="load-item"><span class="load-num" id="load-5">0.00</span> 5m</span>
+            <span class="load-item"><span class="load-num" id="load-15">0.00</span> 15m</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel -->
+      <section id="content-panel">
+        <!-- Tabs -->
+        <nav class="tab-bar">
+          <button class="tab active" data-tab="ai">
+            <span class="tab-icon">⌨</span>
+            <span>AI 命令生成</span>
+          </button>
+          <button class="tab" data-tab="text">
+            <span class="tab-icon">🧰</span>
+            <span>便捷工具</span>
+          </button>
+        </nav>
+
+        <!-- AI Command Tab -->
+        <div class="tab-content active" id="tab-ai">
+          <div class="tab-inner">
+            <textarea
+              id="ai-input"
+              class="input-area"
+              placeholder="用自然语言描述你想执行的 Linux 命令...&#10;&#10;例如：找出当前目录下最大的5个文件"
+              rows="5"
+              spellcheck="false"
+            ></textarea>
+
+            <div class="action-row">
+              <button id="ai-generate" class="btn primary">
+                <span class="btn-icon">✨</span>
+                生成命令
+              </button>
+              <span class="shortcut-hint">Ctrl+Enter</span>
+            </div>
+
+            <div id="ai-result" class="result-panel hidden">
+              <div class="result-header">
+                <span class="result-label">📋 生成结果</span>
+                <div class="result-actions">
+                  <button class="btn btn-sm" id="cmd-copy">📄 复制</button>
+                  <button class="btn btn-sm btn-execute" id="cmd-run">▶ 执行</button>
+                  <button class="btn btn-sm btn-terminal" id="cmd-terminal">🖥 终端打开</button>
+                  <button class="btn btn-sm btn-expand" id="cmd-expand">⛶ 全屏</button>
+                </div>
+              </div>
+              <div class="cmd-block">
+                <code id="generated-cmd">--</code>
+              </div>
+              <div class="explain-block">
+                <p id="cmd-explanation">--</p>
+              </div>
+            </div>
+
+            <div id="ai-loading" class="loading-indicator hidden">
+              <div class="spinner"></div>
+              <span>AI 正在思考中...</span>
+            </div>
+
+            <div id="ai-error" class="error-msg hidden"></div>
+          </div>
+        </div>
+
+        <!-- 便捷工具 Tab -->
+        <div class="tab-content" id="tab-text">
+          <div class="tab-inner">
+            <textarea
+              id="text-input"
+              class="input-area"
+              placeholder="在此粘贴或输入要处理的文本/数据..."
+              rows="5"
+              spellcheck="false"
+            ></textarea>
+
+            <!-- 文件上传区域 -->
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+            <div class="file-upload" id="file-upload-zone">
+              <span class="upload-icon">📁</span>
+              <span class="upload-text">点击选择图片文件，或拖拽图片到此处</span>
+              <button class="btn btn-sm" id="file-select-btn">选择文件</button>
+            </div>
+
+            <!-- 工具分类 -->
+            <div class="tool-categories">
+              <div class="tool-group">
+                <div class="tool-group-title"><span class="tgi">⚡</span> JSON</div>
+                <div class="tool-grid">
+                  <button class="tool-btn" data-tool="json-format">格式化</button>
+                  <button class="tool-btn" data-tool="json-compress">压缩</button>
+                </div>
+              </div>
+              <div class="tool-group">
+                <div class="tool-group-title"><span class="tgi">🔐</span> 编码 / 解码</div>
+                <div class="tool-grid">
+                  <button class="tool-btn" data-tool="base64-encode">Base64 编码</button>
+                  <button class="tool-btn" data-tool="base64-decode">Base64 解码</button>
+                  <button class="tool-btn" data-tool="url-encode">URL 编码</button>
+                  <button class="tool-btn" data-tool="url-decode">URL 解码</button>
+                </div>
+              </div>
+              <div class="tool-group">
+                <div class="tool-group-title"><span class="tgi">🖼</span> 媒体</div>
+                <div class="tool-grid">
+                  <button class="tool-btn" data-tool="image-base64">图片 ↔ Base64</button>
+                  <button class="tool-btn" data-tool="qr-generate">二维码</button>
+                </div>
+              </div>
+              <div class="tool-group">
+                <div class="tool-group-title"><span class="tgi">🔤</span> 文本处理</div>
+                <div class="tool-grid">
+                  <button class="tool-btn" data-tool="case-convert">大小写转换</button>
+                  <button class="tool-btn" data-tool="trim-lines">移除空行</button>
+                  <button class="tool-btn" data-tool="trim-space">首尾去空格</button>
+                  <button class="tool-btn" data-tool="word-count">字数统计</button>
+                </div>
+              </div>
+              <div class="tool-group">
+                <div class="tool-group-title"><span class="tgi">📄</span> 生成 / 转换</div>
+                <div class="tool-grid">
+                  <button class="tool-btn" data-tool="uuid-gen">UUID</button>
+                  <button class="tool-btn" data-tool="timestamp">时间戳 → 日期</button>
+                  <button class="tool-btn" data-tool="date-to-timestamp">日期 → 时间戳</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 图片预览 -->
+            <div id="image-preview" class="result-panel hidden">
+              <div class="result-header">
+                <span class="result-label">🖼 图片预览</span>
+                <div class="result-actions">
+                  <button class="btn btn-sm" id="download-img">⬇ 下载</button>
+                  <button class="btn btn-sm btn-expand" id="img-expand">⛶ 全屏</button>
+                </div>
+              </div>
+              <div class="image-output" id="image-output"></div>
+            </div>
+
+            <!-- 二维码显示 -->
+            <div id="qr-preview" class="result-panel hidden">
+              <div class="result-header">
+                <span class="result-label">📱 二维码</span>
+                <div class="result-actions">
+                  <button class="btn btn-sm" id="download-qr">⬇ 下载</button>
+                  <button class="btn btn-sm btn-expand" id="qr-expand">⛶ 全屏</button>
+                </div>
+              </div>
+              <div class="qr-output" id="qr-output"></div>
+            </div>
+
+            <!-- 文本格式转换选项 -->
+            <div id="case-options" class="case-options hidden">
+              <button class="case-btn" data-case="upper">大写</button>
+              <button class="case-btn" data-case="lower">小写</button>
+              <button class="case-btn" data-case="title">首字母大写</button>
+              <button class="case-btn" data-case="camel">camelCase</button>
+              <button class="case-btn" data-case="snake">snake_case</button>
+              <button class="case-btn" data-case="kebab">kebab-case</button>
+            </div>
+
+            <div id="text-output" class="result-panel hidden">
+              <div class="result-header">
+                <span class="result-label">📊 处理结果</span>
+                <div class="result-actions">
+                  <button class="btn btn-sm" id="copy-output">📄 复制</button>
+                  <button class="btn btn-sm btn-expand" id="text-expand">⛶ 全屏</button>
+                </div>
+              </div>
+              <pre id="text-result" class="output-block"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status Bar -->
+    <footer id="statusbar">
+      <div class="status-left">
+        <span class="status-dot" id="api-dot"></span>
+        <span id="api-status-text">AI 接口未配置</span>
+      </div>
+      <div class="status-right">
+        <span id="uptime-display">运行中</span>
+        <span class="status-sep">|</span>
+        <span id="process-count">-- 进程</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- API Config Modal -->
+  <div id="config-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span>AI 接口配置</span>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">API 地址</label>
+        <input type="text" id="config-url" class="modal-input" placeholder="https://api.deepseek.com/v1/chat/completions">
+
+        <label class="field-label">API Key</label>
+        <input type="password" id="config-key" class="modal-input" placeholder="sk-...">
+
+        <label class="field-label">模型名称</label>
+        <input type="text" id="config-model" class="modal-input" placeholder="deepseek-chat">
+
+        <div class="modal-hint">支持兼容 OpenAI 格式的 API（DeepSeek、OpenAI、Anthropic 等）</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="config-save">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fullscreen-modal" class="modal-overlay hidden">
+    <div class="fs-modal">
+      <div class="fs-modal-header">
+        <span>命令查看</span>
+        <button class="modal-close" id="fs-close">✕</button>
+      </div>
+      <div class="fs-modal-body" id="fs-body">
+        <div class="fs-section">
+          <div class="fs-label">📋 命令</div>
+          <pre class="fs-cmd" id="fs-cmd"></pre>
+        </div>
+        <div class="fs-section">
+          <div class="fs-label">💡 解释</div>
+          <p class="fs-explain" id="fs-explain"></p>
+        </div>
+      </div>
+      <div class="fs-modal-footer">
+        <button class="btn btn-sm" id="fs-copy">📄 复制命令</button>
+        <button class="btn btn-sm btn-execute" id="fs-run">▶ 执行</button>
+        <button class="btn btn-sm btn-terminal" id="fs-terminal">🖥 终端打开</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fs-text-modal" class="modal-overlay hidden">
+    <div class="fs-modal">
+      <div class="fs-modal-header">
+        <span>查看结果</span>
+        <button class="modal-close" id="fst-close">✕</button>
+      </div>
+      <div class="fs-modal-body">
+        <pre class="fst-content" id="fst-content"></pre>
+      </div>
+      <div class="fs-modal-footer">
+        <button class="btn btn-sm" id="fst-copy">📄 复制</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Fullscreen Modal -->
+  <div id="fs-qr-modal" class="modal-overlay hidden">
+    <div class="fs-modal" style="max-width:600px;height:auto;max-height:90vh">
+      <div class="fs-modal-header">
+        <span>📱 二维码</span>
+        <button class="modal-close" id="fsq-close">✕</button>
+      </div>
+      <div class="fs-modal-body" style="align-items:center;justify-content:center;min-height:300px">
+        <div id="fsq-output"></div>
+      </div>
+      <div class="fs-modal-footer" style="justify-content:center">
+        <button class="btn btn-sm" id="fsq-download">⬇ 下载</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
